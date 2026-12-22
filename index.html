@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>بصوتك — اتكلم بدل ما تكتب</title>
+<meta name="description" content="أداة مجانية بتخليك تتكلم عربي أو إنجليزي وهي تفتح المواقع وتدوّر على النت وتكتب اللي بتقوله. من غير تحميل ومن غير حساب.">
+<meta property="og:title" content="بصوتك — اتكلم بدل ما تكتب">
+<meta property="og:description" content="أداة مجانية بالكلام: افتح مواقع، دوّر على النت، واكتب اللي بتقوله — عربي وإنجليزي.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101820'/%3E%3Crect x='26' y='14' width='12' height='22' rx='6' fill='%2334d399'/%3E%3Cpath d='M20 32a12 12 0 0 0 24 0' fill='none' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 44v8' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 17v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span data-i18n="brand">بصوتك</span>
+  </div>
+  <button id="langBtn" class="pill" type="button">English</button>
+</header>
+
+<main>
+
+  <section class="hero">
+    <h1 data-i18n="heroTitle">اتكلم بدل ما تكتب</h1>
+    <p data-i18n="heroSub">دوس على الزرار، اتكلم عربي أو إنجليزي، وسيب الزرار. الأداة تفتح المواقع وتدوّر على النت وتكتب اللي قلته.</p>
+  </section>
+
+  <section class="stage">
+    <button id="mic" class="mic" type="button" aria-label="hold to talk">
+      <svg viewBox="0 0 24 24" width="46" height="46" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 17.5V21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="micLabel" data-i18n="btnHold">اضغط واتكلم</span>
+    </button>
+    <div class="micHint muted" data-i18n="btnHoldSub">سيب الزرار لما تخلص</div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div id="heard" class="heard" hidden></div>
+    <a id="openLink" class="openLink" hidden target="_blank" rel="noopener"></a>
+  </section>
+
+  <section id="unsupported" class="card warn" hidden>
+    <h2 data-i18n="unsupportedTitle">المتصفح ده مش بيدعم الكلام</h2>
+    <p data-i18n="unsupportedBody">افتح الصفحة دي بكروم على أندرويد أو بكروم/إيدج/سفاري على الكمبيوتر. لو الكلام مش شغال، اكتب الأمر في الصندوق تحت.</p>
+  </section>
+
+  <section id="micTest" class="card" hidden>
+    <div class="row">
+      <h2 data-i18n="micTestTitle">اختبار المايك</h2>
+      <button id="micTestStop" class="ghost small" type="button" data-i18n="micTestStop">إيقاف</button>
+    </div>
+    <p class="muted" data-i18n="micTestHint">اتكلم بصوتك العادي وشوف المؤشر بيتحرك.</p>
+    <div class="meter"><div id="meterFill"></div></div>
+    <div id="meterNote" class="muted"></div>
+  </section>
+
+  <section id="dictCard" class="card" hidden>
+    <div class="row">
+      <h2 data-i18n="dictTitle">اللي كتبته</h2>
+      <div class="row gap">
+        <button id="copyBtn" class="ghost small" type="button" data-i18n="dictCopy">انسخ</button>
+        <button id="clearBtn" class="ghost small" type="button" data-i18n="dictClear">امسح</button>
+      </div>
+    </div>
+    <textarea id="dict" rows="4" spellcheck="false"></textarea>
+  </section>
+
+  <details class="card" id="helpCard" open>
+    <summary><span data-i18n="helpTitle">الأوامر</span></summary>
+    <p class="muted" data-i18n="helpNote">ابدأ الأمر بأي صيغة من دول:</p>
+    <ul class="cmds">
+      <li><b data-i18n="helpCmd_open">افتح [اسم الموقع]</b><span class="muted" data-i18n="helpEx_open">افتح يوتيوب</span></li>
+      <li><b data-i18n="helpCmd_search">ابحث عن [حاجة]</b><span class="muted" data-i18n="helpEx_search">ابحث عن سعر الدولار</span></li>
+      <li><b data-i18n="helpCmd_type">اكتب [الكلام اللي عايزه]</b><span class="muted" data-i18n="helpEx_type">اكتب معاد الاجتماع بكرة الساعة عشرة</span></li>
+      <li><b data-i18n="helpCmd_lang">انجليزي / عربي</b><span class="muted" data-i18n="helpEx_lang">انجليزي</span></li>
+      <li><b data-i18n="helpCmd_mictest">اختبار المايك</b><span class="muted" data-i18n="helpEx_mictest">اختبار المايك</span></li>
+      <li><b data-i18n="helpCmd_cancel">إلغاء</b><span class="muted" data-i18n="helpEx_cancel">إلغاء</span></li>
+    </ul>
+    <p class="muted tiny" data-i18n="noteNet">التعرف على الكلام محتاج إنترنت. الصوت مش بيتسجل عندنا.</p>
+  </details>
+
+  <section class="card" id="textCard">
+    <h2 data-i18n="textModeLabel">أو اكتب الأمر هنا</h2>
+    <div class="row gap">
+      <input id="textCmd" type="text" autocomplete="off" data-i18n-ph="textModePlaceholder" placeholder="مثال: افتح يوتيوب">
+      <button id="textSend" class="primary" type="button" data-i18n="textModeSend">نفّذ</button>
+    </div>
+  </section>
+
+  <section class="card" id="rateCard">
+    <h2 data-i18n="rateTitle">قيّم الأداة</h2>
+    <p class="muted" data-i18n="rateSub">التقييم بيظهر للناس اللي بتفتح الصفحة. مفيش تقييمات مزيفة هنا.</p>
+    <div class="stars" id="starRow" role="radiogroup" aria-label="rating">
+      <button class="star" type="button" data-v="1" aria-label="1">★</button>
+      <button class="star" type="button" data-v="2" aria-label="2">★</button>
+      <button class="star" type="button" data-v="3" aria-label="3">★</button>
+      <button class="star" type="button" data-v="4" aria-label="4">★</button>
+      <button class="star" type="button" data-v="5" aria-label="5">★</button>
+    </div>
+    <textarea id="rateBody" rows="3" maxlength="400" data-i18n-ph="ratePlaceholder" placeholder="اكتب رأيك (اختياري)"></textarea>
+    <div class="row">
+      <span id="rateCount" class="muted tiny"></span>
+      <button id="rateSend" class="primary" type="button" data-i18n="rateSend">ابعت</button>
+    </div>
+    <div id="rateMsg" class="msg" hidden></div>
+  </section>
+
+  <section class="card" id="wallCard">
+    <div class="row">
+      <h2 data-i18n="wallTitle">اللي قالوه</h2>
+      <span id="avg" class="muted tiny"></span>
+    </div>
+    <ul id="wall" class="wall"></ul>
+    <p id="wallEmpty" class="muted" data-i18n="wallEmpty" hidden>لسه مفيش تعليقات.</p>
+    <button id="wallMore" class="ghost" type="button" data-i18n="wallMore" hidden>شوف تعليقات أقدم</button>
+  </section>
+
+</main>
+
+<footer>
+  <p class="muted tiny" data-i18n="privacyLine">من غير حساب، ومن غير تحميل. الأداة بتشتغل جوه المتصفح.</p>
+  <p class="links" data-i18n-html="footerLinks"></p>
+</footer>
+
+<div id="toast" class="toast" hidden>
+  <span id="toastText"></span>
+  <button id="toastCta" type="button" class="linkish"></button>
+</div>
+
+<noscript><p style="padding:16px">الصفحة دي محتاجة جافاسكريبت.</p></noscript>
+
+<script>window.SAWTAK_API = "https://sawtak-api.meethalfway.workers.dev";</script>
+<script src="parser.js"></script>
+<script src="sites.js"></script>
+<script src="speech.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
