@@ -358,7 +358,7 @@
   }
 
   function refreshStats() {
-    apiFetch('/api/wall').then(function (r) { return r.json(); }).then(function (j) {
+    apiFetch('/api/hello').then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.stats) paintAvg(j.stats);
     }).catch(function () {});
   }
